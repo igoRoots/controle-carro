@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#1e3a8a">
+  <title>Meu Carro - Controle Simples</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --primary: #1e3a8a;
+      --primary-light: #dbeafe;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 90px 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    header {
+      background-color: var(--primary);
+      color: white;
+      padding: 16px;
+      text-align: center;
+      font-size: 21px;
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border: 1px solid var(--border);
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 19px;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 14px;
+      font-size: 20px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 18px;
+      background-color: #fff;
+      color: var(--text);
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .row > div {
+      flex: 1;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 16px;
+      font-size: 19px;
+      font-weight: bold;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .toggle-btn.selected-yes {
+      background-color: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .toggle-btn.selected-no {
+      background-color: #fee2e2;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .quick-dates {
+      display: flex;
+      gap: 8px;
+      margin-top: -10px;
+      margin-bottom: 18px;
+    }
+
+    .quick-btn {
+      flex: 1;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 18px;
+      font-size: 21px;
+      font-weight: bold;
+      background-color: var(--success);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .btn-save:active {
+      transform: scale(0.98);
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 2px solid var(--border);
+      display: flex;
+      height: 76px;
+      z-index: 20;
+    }
+
+    nav button {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    nav button.active {
+      color: var(--primary);
+      background-color: var(--primary-light);
+      border-top: 4px solid var(--primary);
+    }
+
+    nav span.icon {
+      font-size: 24px;
+    }
+
+    .summary-box {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .summary-card {
+      flex: 1;
+      background: var(--primary);
+      color: white;
+      padding: 14px;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    .summary-card small {
+      display: block;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .summary-card strong {
+      font-size: 22px;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .history-item {
+      background: white;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-left: 6px solid var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .history-item.service {
+      border-left-color: #d97706;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      font-size: 19px;
+      margin-bottom: 6px;
+    }
+
+    .history-details {
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .btn-delete {
+      margin-top: 10px;
+      padding: 8px 14px;
+      font-size: 15px;
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .backup-section {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border);
+      text-align: center;
+    }
+
+    .btn-secondary {
+      padding: 12px 16px;
+      font-size: 16px;
+      background: #e5e7eb;
+      color: var(--text);
+      border: 1px solid #9ca3af;
+      border-radius: 8px;
+      margin: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #setup-screen {
+      display: none;
+      min-height: 100vh;
+      padding: 24px 16px;
+      background-color: var(--bg);
+    }
+
+    #app-screen {
+      display: none;
+    }
+
+    #toast {
+      visibility: hidden;
+      min-width: 260px;
+      background-color: #111827;
+      color: #fff;
+      text-align: center;
+      border-radius: 10px;
+      padding: 16px;
+      position: fixed;
+      z-index: 30;
+      left: 50%;
+      bottom: 95px;
+      transform: translateX(-50%);
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    #toast.show {
+      visibility: visible;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CADASTRO INICIAL DO VEÍCULO -->
+  <div id="setup-screen">
+    <div class="container">
+      <div class="card">
+        <h2 style="margin-top: 0; color: var(--primary); font-size: 24px;">🚗 Cadastro do Veículo</h2>
+        <p class="hint" style="font-size: 17px; margin-bottom: 20px;">
+          Confira o nome do carro para começar. Depois você pode adicionar mais detalhes.
+        </p>
+
+        <label for="vehicle-input">Nome / Modelo do Carro</label>
+        <input type="text" id="vehicle-input" value="HONDA WRV" placeholder="Ex: HONDA WRV">
+
+        <button class="btn-save" onclick="saveVehicle()">COMEÇAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLICATIVO PRINCIPAL -->
+  <div id="app-screen">
+    <header id="header-title">⛽ Abastecimento</header>
+
+    <div class="container">
+
+      <!-- ABA 1: ABASTECIMENTO -->
+      <div id="tab-fuel" class="tab-content active">
+        <div class="card">
+          <label for="fuel-date">Data do Abastecimento</label>
+          <input type="date" id="fuel-date">
+
+          <div class="row">
+            <div>
+              <label for="fuel-total">Valor Total (R$)</label>
+              <input type="number" id="fuel-total" inputmode="decimal" step="0.01" placeholder="Ex: 150,00" oninput="calcFuel()">
+            </div>
+            <div>
+              <label for="fuel-price">Preço do Litro (R$)</label>
+              <input type="number" id="fuel-price" inputmode="decimal" step="0.001" placeholder="Ex: 5,89" oninput="calcFuel()">
+            </div>
+          </div>
+
+          <label for="fuel-liters">Litros Abastecidos</label>
+          <span class="hint">Calculado automaticamente (pode editar se quiser)</span>
+          <input type="number" id="fuel-liters" inputmode="decimal" step="0.01" placeholder="0,00">
+
+          <label for="fuel-km">Quilometragem Atual (km)</label>
+          <span class="hint" id="last-km-hint">Última registrada: nenhuma</span>
+          <input type="number" id="fuel-km" inputmode="numeric" placeholder="Ex: 85400">
+
+          <label>Encheu o tanque?</label>
+          <div class="toggle-group">
+            <button type="button" id="btn-full-yes" class="toggle-btn selected-yes" onclick="setFullTank(true)">✔ SIM, enchi</button>
+            <button type="button" id="btn-full-no" class="toggle-btn" onclick="setFullTank(false)">✖ NÃO</button>
+          </div>
+
+          <button class="btn-save" onclick="saveFuel()">SALVAR ABASTECIMENTO</button>
+        </div>
+      </div>
+
+      <!-- ABA 2: OUTROS GASTOS -->
+      <div id="tab-expense" class="tab-content">
+        <div class="card">
+          <label for="exp-desc">O que foi feito? (Serviço ou Gasto)</label>
+          <input type="text" id="exp-desc" placeholder="Ex: Troca de óleo, Pneu, Seguro...">
+
+          <div class="row">
+            <div>
+              <label for="exp-value">Valor (R$)</label>
+              <input type="number" id="exp-value" inputmode="decimal" step="0.01" placeholder="Ex: 250,00">
+            </div>
+            <div>
+              <label for="exp-date">Data</label>
+              <input type="date" id="exp-date">
+            </div>
+          </div>
+
+          <label for="exp-next-date">Próxima Manutenção (Opcional)</label>
+          <input type="date" id="exp-next-date">
+          <div class="quick-dates">
+            <button type="button" class="quick-btn" onclick="addMonthsToNext(6)">+ 6 Meses</button>
+            <button type="button" class="quick-btn" onclick="addMonthsToNext(12)">+ 1 Ano</button>
+            <button type="button" class="quick-btn" onclick="document.getElementById('exp-next-date').value=''">Limpar</button>
+          </div>
+
+          <label for="exp-notes">Observações (Opcional)</label>
+          <textarea id="exp-notes" rows="3" placeholder="Ex: Oficina do Zé, óleo 5W30..."></textarea>
+
+          <button class="btn-save" onclick="saveExpense()">SALVAR GASTO</button>
+        </div>
+      </div>
+
+      <!-- ABA 3: RELATÓRIO -->
+      <div id="tab-report" class="tab-content">
+        <div class="card" style="padding: 14px;">
+          <div class="row">
+            <div>
+              <label for="filter-period" style="font-size: 16px;">Período</label>
+              <select id="filter-period" onchange="renderReport()" style="margin-bottom: 0; font-size: 17px; padding: 10px;">
+                <option value="this-month">Este Mês</option>
+                <option value="last-month">Mês Passado</option>
+                <option value="this-year">Este Ano</option>
+                <option value="all">Tudo</option>
+              </select>
+            </div>
+            <div>
+              <label for="filter-type" style="font-size: 16px;">Mostrar</label>
+              <select id="filter-type" onchange="renderReport()" style="margin-bottom: 0; font-size: 17px; padding: 10px;">
+                <option value="all">Todos os Gastos</option>
+                <option value="fuel">Só Combustível</option>
+                <option value="expense">Só Oficina/Outros</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-card">
+            <small>Total no Período</small>
+            <strong id="report-total">R$ 0,00</strong>
+          </div>
+          <div class="summary-card" style="background-color: var(--success);">
+            <small>Média (Tanque Cheio)</small>
+            <strong id="report-avg">-- km/l</strong>
+          </div>
+        </div>
+
+        <div id="history-list"></div>
+
+        <div class="backup-section">
+          <span class="hint">Veículo e Cópia de Segurança</span>
+          <button class="btn-secondary" onclick="editVehicleName()">🚗 Alterar Nome do Carro</button>
+          <button class="btn-secondary" onclick="exportBackup()">📤 Salvar Cópia</button>
+          <button class="btn-secondary" onclick="document.getElementById('import-file').click()">📥 Restaurar Cópia</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(event)">
+        </div>
+      </div>
+
+    </div>
+
+    <div id="toast">Salvo com sucesso!</div>
+
+    <nav>
+      <button id="nav-fuel" class="active" onclick="switchTab('fuel')">
+        <span class="icon">⛽</span>
+        Abastecer
+      </button>
+      <button id="nav-expense" onclick="switchTab('expense')">
+        <span class="icon">🔧</span>
+        Outros Gastos
+      </button>
+      <button id="nav-report" onclick="switchTab('report')">
+        <span class="icon">📋</span>
+        Relatório
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'meu_carro_registros_v1';
+    const VEHICLE_KEY = 'meu_carro_veiculo_v1';
+    let currentTab = 'fuel';
+    let isFullTank = true;
+
+    window.onload = () => {
+      checkVehicleSetup();
+      setTodayDates();
+      updateLastKmHint();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    };
+
+    function getVehicleName() {
+      return (localStorage.getItem(VEHICLE_KEY) || '').trim();
+    }
+
+    function checkVehicleSetup() {
+      const vehicle = getVehicleName();
+      if (!vehicle) {
+        document.getElementById('setup-screen').style.display = 'block';
+        document.getElementById('app-screen').style.display = 'none';
+      } else {
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('app-screen').style.display = 'block';
+        updateHeaderTitle();
+      }
+    }
+
+    function saveVehicle() {
+      const input = document.getElementById('vehicle-input');
+      const name = input.value.trim();
+      if (!name) {
+        alert('Por favor, digite o nome ou modelo do carro.');
+        input.focus();
+        return;
+      }
+      localStorage.setItem(VEHICLE_KEY, name);
+      checkVehicleSetup();
+      showToast('✔ Veículo salvo!');
+    }
+
+    function editVehicleName() {
+      const current = getVehicleName();
+      const updated = prompt('Digite o novo nome ou modelo do carro:', current);
+      if (updated && updated.trim()) {
+        localStorage.setItem(VEHICLE_KEY, updated.trim());
+        updateHeaderTitle();
+        showToast('✔ Nome atualizado!');
+      }
+    }
+
+    function updateHeaderTitle() {
+      const vehicle = getVehicleName();
+      const baseTitles = {
+        fuel: '⛽ Abastecimento',
+        expense: '🔧 Outros Gastos',
+        report: '📋 Relatório'
+      };
+      const base = baseTitles[currentTab] || 'Meu Carro';
+      document.getElementById('header-title').textContent = vehicle ? `${base} • ${vehicle}` : base;
+    }
+
+    function getTodayISO() {
+      const today = new Date();
+      const offset = today.getTimezoneOffset();
+      const local = new Date(today.getTime() - (offset * 60 * 1000));
+      return local.toISOString().split('T')[0];
+    }
+
+    function setTodayDates() {
+      const today = getTodayISO();
+      document.getElementById('fuel-date').value = today;
+      document.getElementById('exp-date').value = today;
+    }
+
+    function getRecords() {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'show';
+      setTimeout(() => { toast.className = ''; }, 3000);
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+
+      updateHeaderTitle();
+
+      if (tab === 'fuel') updateLastKmHint();
+      if (tab === 'report') renderReport();
+    }
+
+    function setFullTank(val) {
+      isFullTank = val;
+      document.getElementById('btn-full-yes').className = val ? 'toggle-btn selected-yes' : 'toggle-btn';
+      document.getElementById('btn-full-no').className = !val ? 'toggle-btn selected-no' : 'toggle-btn';
+    }
+
+    function calcFuel() {
+      const total = parseFloat(document.getElementById('fuel-total').value);
+      const price = parseFloat(document.getElementById('fuel-price').value);
+      if (total > 0 && price > 0) {
+        document.getElementById('fuel-liters').value = (total / price).toFixed(2);
+      }
+    }
+
+    function updateLastKmHint() {
+      const records = getRecords().filter(r => r.type === 'fuel' && r.km > 0);
+      records.sort((a, b) => b.km - a.km);
+      const hint = document.getElementById('last-km-hint');
+      if (records.length > 0) {
+        hint.textContent = `Última registrada: ${records[0].km.toLocaleString('pt-BR')} km`;
+      } else {
+        hint.textContent = 'Última registrada: nenhuma';
+      }
+    }
+
+    function saveFuel() {
+      const date = document.getElementById('fuel-date').value;
+      const total = parseFloat(document.getElementById('fuel-total').value);
+      const price = parseFloat(document.getElementById('fuel-price').value) || 0;
+      const liters = parseFloat(document.getElementById('fuel-liters').value) || 0;
+      const km = parseInt(document.getElementById('fuel-km').value) || 0;
+
+      if (!date || !total || total <= 0) {
+        alert('Por favor, preencha pelo menos a Data e o Valor Total.');
+        return;
+      }
+
+      const records = getRecords();
+      records.push({
+        id: Date.now(),
+        type: 'fuel',
+        date,
+        total,
+        price,
+        liters,
+        km,
+        fullTank: isFullTank
+      });
+
+      saveRecords(records);
+
+      document.getElementById('fuel-total').value = '';
+      document.getElementById('fuel-price').value = '';
+      document.getElementById('fuel-liters').value = '';
+      document.getElementById('fuel-km').value = '';
+      setFullTank(true);
+      updateLastKmHint();
+      showToast('✔ Abastecimento salvo!');
+    }
+
+    function addMonthsToNext(months) {
+      const baseDateStr = document.getElementById('exp-date').value || getTodayISO();
+      const parts = baseDateStr.split('-');
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      d.setMonth(d.getMonth() + months);
+      const offset = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - (offset * 60 * 1000));
+      document.getElementById('exp-next-date').value = local.toISOString().split('T')[0];
+    }
+
+    function saveExpense() {
+      const desc = document.getElementById('exp-desc').value.trim();
+      const value = parseFloat(document.getElementById('exp-value').value);
+      const date = document.getElementById('exp-date').value;
+      const nextDate = document.getElementById('exp-next-date').value;
+      const notes = document.getElementById('exp-notes').value.trim();
+
+      if (!desc || !value || value <= 0 || !date) {
+        alert('Por favor, preencha o que foi feito, o valor e a data.');
+        return;
+      }
+
+      const records = getRecords();
+      records.push({
+        id: Date.now(),
+        type: 'expense',
+        desc,
+        total: value,
+        date,
+        nextDate,
+        notes
+      });
+
+      saveRecords(records);
+
+      document.getElementById('exp-desc').value = '';
+      document.getElementById('exp-value').value = '';
+      document.getElementById('exp-next-date').value = '';
+      document.getElementById('exp-notes').value = '';
+      showToast('✔ Gasto salvo!');
+    }
+
+    function formatDateBR(isoStr) {
+      if (!isoStr) return '';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatMoney(val) {
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function calculateConsumption(allRecords) {
+      const fuels = allRecords
+        .filter(r => r.type === 'fuel' && r.km > 0 && r.liters > 0)
+        .sort((a, b) => a.km - b.km);
+
+      let totalDist = 0;
+      let totalLiters = 0;
+      let lastFullKm = null;
+      let accumulatedLiters = 0;
+
+      for (const f of fuels) {
+        if (lastFullKm !== null) {
+          accumulatedLiters += f.liters;
+          if (f.fullTank && f.km > lastFullKm) {
+            totalDist += (f.km - lastFullKm);
+            totalLiters += accumulatedLiters;
+            lastFullKm = f.km;
+            accumulatedLiters = 0;
+          }
+        } else if (f.fullTank) {
+          lastFullKm = f.km;
+          accumulatedLiters = 0;
+        }
+      }
+
+      if (totalDist > 0 && totalLiters > 0) {
+        return (totalDist / totalLiters).toFixed(1).replace('.', ',') + ' km/l';
+      }
+      return '-- km/l';
+    }
+
+    function renderReport() {
+      const period = document.getElementById('filter-period').value;
+      const typeFilter = document.getElementById('filter-type').value;
+      const allRecords = getRecords();
+
+      const now = new Date();
+      const curYear = now.getFullYear();
+      const curMonth = now.getMonth() + 1;
+      const lastMonthDate = new Date(curYear, now.getMonth() - 1, 1);
+      const lastYear = lastMonthDate.getFullYear();
+      const lastMonth = lastMonthDate.getMonth() + 1;
+
+      const filtered = allRecords.filter(r => {
+        if (typeFilter !== 'all' && r.type !== typeFilter) return false;
+        const [y, m] = r.date.split('-').map(Number);
+        if (period === 'this-month') return y === curYear && m === curMonth;
+        if (period === 'last-month') return y === lastYear && m === lastMonth;
+        if (period === 'this-year') return y === curYear;
+        return true;
+      });
+
+      filtered.sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+      const totalSum = filtered.reduce((acc, r) => acc + r.total, 0);
+      document.getElementById('report-total').textContent = formatMoney(totalSum);
+      document.getElementById('report-avg').textContent = calculateConsumption(allRecords);
+
+      const listEl = document.getElementById('history-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="card" style="text-align:center; color:#6b7280;">Nenhum registro encontrado neste filtro.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => {
+        if (r.type === 'fuel') {
+          return `
+            <div class="history-item">
+              <div class="history-header">
+                <span>⛽ Abastecimento</span>
+                <span>${formatMoney(r.total)}</span>
+              </div>
+              <div class="history-details">
+                <strong>Data:</strong> ${formatDateBR(r.date)}<br>
+                ${r.liters ? `<strong>Litros:</strong> ${r.liters.toFixed(2).replace('.', ',')} L ` : ''}
+                ${r.price ? `(R$ ${r.price.toFixed(2).replace('.', ',')}/L)<br>` : '<br>'}
+                ${r.km ? `<strong>KM:</strong> ${r.km.toLocaleString('pt-BR')} km | ` : ''}
+                <strong>Tanque cheio:</strong> ${r.fullTank ? 'Sim' : 'Não'}
+              </div>
+              <button class="btn-delete" onclick="deleteRecord(${r.id})">Apagar</button>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="history-item service">
+              <div class="history-header">
+                <span>🔧 ${r.desc}</span>
+                <span>${formatMoney(r.total)}</span>
+              </div>
+              <div class="history-details">
+                <strong>Data:</strong> ${formatDateBR(r.date)}<br>
+                ${r.nextDate ? `<strong>Próxima manutenção:</strong> ${formatDateBR(r.nextDate)}<br>` : ''}
+                ${r.notes ? `<strong>Obs:</strong> ${r.notes}` : ''}
+              </div>
+              <button class="btn-delete" onclick="deleteRecord(${r.id})">Apagar</button>
+            </div>
+          `;
+        }
+      }).join('');
+    }
+
+    function deleteRecord(id) {
+      if (confirm('Tem certeza que deseja apagar este registro?')) {
+        const records = getRecords().filter(r => r.id !== id);
+        saveRecords(records);
+        renderReport();
+        showToast('Registro apagado.');
+      }
+    }
+
+    function exportBackup() {
+      const payload = {
+        vehicle: getVehicleName(),
+        records: getRecords()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-carro-${getTodayISO()}.json`;
+      a.click();
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const records = Array.isArray(parsed) ? parsed : parsed.records;
+          if (Array.isArray(records)) {
+            if (confirm(`Deseja restaurar ${records.length} registros? Isso substituirá os dados atuais.`)) {
+              if (parsed.vehicle) {
+                localStorage.setItem(VEHICLE_KEY, parsed.vehicle);
+              }
+              saveRecords(records);
+              checkVehicleSetup();
+              renderReport();
+              showToast('✔ Backup restaurado!');
+            }
+          }
+        } catch {
+          alert('Arquivo inválido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+  </script>
+</body>
+</html>
