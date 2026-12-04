@@ -99,6 +99,13 @@
       color: var(--text);
     }
 
+    input[readonly] {
+      background-color: #e5e7eb;
+      color: #1f2937;
+      border-color: #9ca3af;
+      font-weight: bold;
+    }
+
     input:focus, textarea:focus, select:focus {
       outline: none;
       border-color: var(--primary);
@@ -178,6 +185,20 @@
 
     .btn-save:active {
       transform: scale(0.98);
+    }
+
+    .btn-cancel-edit {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      font-weight: bold;
+      background-color: #e5e7eb;
+      color: var(--text);
+      border: 1px solid #9ca3af;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      display: none;
     }
 
     nav {
@@ -271,8 +292,24 @@
       line-height: 1.4;
     }
 
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .btn-edit {
+      padding: 8px 14px;
+      font-size: 15px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
     .btn-delete {
-      margin-top: 10px;
       padding: 8px 14px;
       font-size: 15px;
       background: #fee2e2;
@@ -378,8 +415,8 @@
           </div>
 
           <label for="fuel-liters">Litros Abastecidos</label>
-          <span class="hint">Calculado automaticamente (pode editar se quiser)</span>
-          <input type="number" id="fuel-liters" inputmode="decimal" step="0.01" placeholder="0,00">
+          <span class="hint">Calculado automaticamente (não editável)</span>
+          <input type="number" id="fuel-liters" step="0.01" placeholder="0,00" readonly tabindex="-1">
 
           <label for="fuel-km">Quilometragem Atual (km)</label>
           <span class="hint" id="last-km-hint">Última registrada: nenhuma</span>
@@ -391,7 +428,8 @@
             <button type="button" id="btn-full-no" class="toggle-btn" onclick="setFullTank(false)">✖ NÃO</button>
           </div>
 
-          <button class="btn-save" onclick="saveFuel()">SALVAR ABASTECIMENTO</button>
+          <button id="btn-save-fuel" class="btn-save" onclick="saveFuel()">SALVAR ABASTECIMENTO</button>
+          <button id="btn-cancel-fuel-edit" class="btn-cancel-edit" onclick="cancelFuelEdit()">CANCELAR EDIÇÃO</button>
         </div>
       </div>
 
@@ -423,7 +461,8 @@
           <label for="exp-notes">Observações (Opcional)</label>
           <textarea id="exp-notes" rows="3" placeholder="Ex: Oficina do Zé, óleo 5W30..."></textarea>
 
-          <button class="btn-save" onclick="saveExpense()">SALVAR GASTO</button>
+          <button id="btn-save-exp" class="btn-save" onclick="saveExpense()">SALVAR GASTO</button>
+          <button id="btn-cancel-exp-edit" class="btn-cancel-edit" onclick="cancelExpenseEdit()">CANCELAR EDIÇÃO</button>
         </div>
       </div>
 
@@ -498,6 +537,8 @@
     const VEHICLE_KEY = 'meu_carro_veiculo_v1';
     let currentTab = 'fuel';
     let isFullTank = true;
+    let editingFuelId = null;
+    let editingExpenseId = null;
 
     window.onload = () => {
       checkVehicleSetup();
@@ -550,8 +591,8 @@
     function updateHeaderTitle() {
       const vehicle = getVehicleName();
       const baseTitles = {
-        fuel: '⛽ Abastecimento',
-        expense: '🔧 Outros Gastos',
+        fuel: editingFuelId ? '✏️ Editar Abastecimento' : '⛽ Abastecimento',
+        expense: editingExpenseId ? '✏️ Editar Gasto' : '🔧 Outros Gastos',
         report: '📋 Relatório'
       };
       const base = baseTitles[currentTab] || 'Meu Carro';
@@ -587,6 +628,12 @@
     }
 
     function switchTab(tab) {
+      if (currentTab === 'fuel' && tab !== 'fuel' && editingFuelId !== null) {
+        resetFuelForm();
+      }
+      if (currentTab === 'expense' && tab !== 'expense' && editingExpenseId !== null) {
+        resetExpenseForm();
+      }
       currentTab = tab;
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
@@ -611,11 +658,13 @@
       const price = parseFloat(document.getElementById('fuel-price').value);
       if (total > 0 && price > 0) {
         document.getElementById('fuel-liters').value = (total / price).toFixed(2);
+      } else {
+        document.getElementById('fuel-liters').value = '';
       }
     }
 
     function updateLastKmHint() {
-      const records = getRecords().filter(r => r.type === 'fuel' && r.km > 0);
+      const records = getRecords().filter(r => r.type === 'fuel' && r.km > 0 && r.id !== editingFuelId);
       records.sort((a, b) => b.km - a.km);
       const hint = document.getElementById('last-km-hint');
       if (records.length > 0) {
@@ -623,6 +672,47 @@
       } else {
         hint.textContent = 'Última registrada: nenhuma';
       }
+    }
+
+    function resetFuelForm() {
+      editingFuelId = null;
+      document.getElementById('fuel-date').value = getTodayISO();
+      document.getElementById('fuel-total').value = '';
+      document.getElementById('fuel-price').value = '';
+      document.getElementById('fuel-liters').value = '';
+      document.getElementById('fuel-km').value = '';
+      setFullTank(true);
+      document.getElementById('btn-save-fuel').textContent = 'SALVAR ABASTECIMENTO';
+      document.getElementById('btn-cancel-fuel-edit').style.display = 'none';
+      updateLastKmHint();
+      updateHeaderTitle();
+    }
+
+    function cancelFuelEdit() {
+      resetFuelForm();
+      switchTab('report');
+    }
+
+    function startEditFuel(id) {
+      const record = getRecords().find(r => r.id === id && r.type === 'fuel');
+      if (!record) return;
+
+      editingFuelId = record.id;
+      document.getElementById('fuel-date').value = record.date || getTodayISO();
+      document.getElementById('fuel-total').value = record.total ?? '';
+      document.getElementById('fuel-price').value = record.price || '';
+      if (record.liters) {
+        document.getElementById('fuel-liters').value = Number(record.liters).toFixed(2);
+      } else {
+        calcFuel();
+      }
+      document.getElementById('fuel-km').value = record.km || '';
+      setFullTank(Boolean(record.fullTank));
+
+      document.getElementById('btn-save-fuel').textContent = 'ATUALIZAR ABASTECIMENTO';
+      document.getElementById('btn-cancel-fuel-edit').style.display = 'block';
+      switchTab('fuel');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function saveFuel() {
@@ -638,6 +728,28 @@
       }
 
       const records = getRecords();
+
+      if (editingFuelId !== null) {
+        const idx = records.findIndex(r => r.id === editingFuelId);
+        if (idx !== -1) {
+          records[idx] = {
+            ...records[idx],
+            type: 'fuel',
+            date,
+            total,
+            price,
+            liters,
+            km,
+            fullTank: isFullTank
+          };
+        }
+        saveRecords(records);
+        resetFuelForm();
+        showToast('✔ Abastecimento atualizado!');
+        switchTab('report');
+        return;
+      }
+
       records.push({
         id: Date.now(),
         type: 'fuel',
@@ -650,13 +762,7 @@
       });
 
       saveRecords(records);
-
-      document.getElementById('fuel-total').value = '';
-      document.getElementById('fuel-price').value = '';
-      document.getElementById('fuel-liters').value = '';
-      document.getElementById('fuel-km').value = '';
-      setFullTank(true);
-      updateLastKmHint();
+      resetFuelForm();
       showToast('✔ Abastecimento salvo!');
     }
 
@@ -668,6 +774,40 @@
       const offset = d.getTimezoneOffset();
       const local = new Date(d.getTime() - (offset * 60 * 1000));
       document.getElementById('exp-next-date').value = local.toISOString().split('T')[0];
+    }
+
+    function resetExpenseForm() {
+      editingExpenseId = null;
+      document.getElementById('exp-desc').value = '';
+      document.getElementById('exp-value').value = '';
+      document.getElementById('exp-date').value = getTodayISO();
+      document.getElementById('exp-next-date').value = '';
+      document.getElementById('exp-notes').value = '';
+      document.getElementById('btn-save-exp').textContent = 'SALVAR GASTO';
+      document.getElementById('btn-cancel-exp-edit').style.display = 'none';
+      updateHeaderTitle();
+    }
+
+    function cancelExpenseEdit() {
+      resetExpenseForm();
+      switchTab('report');
+    }
+
+    function startEditExpense(id) {
+      const record = getRecords().find(r => r.id === id && r.type === 'expense');
+      if (!record) return;
+
+      editingExpenseId = record.id;
+      document.getElementById('exp-desc').value = record.desc || '';
+      document.getElementById('exp-value').value = record.total ?? '';
+      document.getElementById('exp-date').value = record.date || getTodayISO();
+      document.getElementById('exp-next-date').value = record.nextDate || '';
+      document.getElementById('exp-notes').value = record.notes || '';
+
+      document.getElementById('btn-save-exp').textContent = 'ATUALIZAR GASTO';
+      document.getElementById('btn-cancel-exp-edit').style.display = 'block';
+      switchTab('expense');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function saveExpense() {
@@ -683,6 +823,27 @@
       }
 
       const records = getRecords();
+
+      if (editingExpenseId !== null) {
+        const idx = records.findIndex(r => r.id === editingExpenseId);
+        if (idx !== -1) {
+          records[idx] = {
+            ...records[idx],
+            type: 'expense',
+            desc,
+            total: value,
+            date,
+            nextDate,
+            notes
+          };
+        }
+        saveRecords(records);
+        resetExpenseForm();
+        showToast('✔ Gasto atualizado!');
+        switchTab('report');
+        return;
+      }
+
       records.push({
         id: Date.now(),
         type: 'expense',
@@ -694,11 +855,7 @@
       });
 
       saveRecords(records);
-
-      document.getElementById('exp-desc').value = '';
-      document.getElementById('exp-value').value = '';
-      document.getElementById('exp-next-date').value = '';
-      document.getElementById('exp-notes').value = '';
+      resetExpenseForm();
       showToast('✔ Gasto salvo!');
     }
 
@@ -791,7 +948,10 @@
                 ${r.km ? `<strong>KM:</strong> ${r.km.toLocaleString('pt-BR')} km | ` : ''}
                 <strong>Tanque cheio:</strong> ${r.fullTank ? 'Sim' : 'Não'}
               </div>
-              <button class="btn-delete" onclick="deleteRecord(${r.id})">Apagar</button>
+              <div class="item-actions">
+                <button class="btn-edit" onclick="startEditFuel(${r.id})">✏️ Editar</button>
+                <button class="btn-delete" onclick="deleteRecord(${r.id})">Apagar</button>
+              </div>
             </div>
           `;
         } else {
@@ -806,7 +966,10 @@
                 ${r.nextDate ? `<strong>Próxima manutenção:</strong> ${formatDateBR(r.nextDate)}<br>` : ''}
                 ${r.notes ? `<strong>Obs:</strong> ${r.notes}` : ''}
               </div>
-              <button class="btn-delete" onclick="deleteRecord(${r.id})">Apagar</button>
+              <div class="item-actions">
+                <button class="btn-edit" onclick="startEditExpense(${r.id})">✏️ Editar</button>
+                <button class="btn-delete" onclick="deleteRecord(${r.id})">Apagar</button>
+              </div>
             </div>
           `;
         }
